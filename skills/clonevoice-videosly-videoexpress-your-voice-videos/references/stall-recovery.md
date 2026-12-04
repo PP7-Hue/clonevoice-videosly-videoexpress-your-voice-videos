@@ -6,7 +6,7 @@ Two failures showed up in testing on 2026-12-04. Follow this page on every run t
 
 | Failure | What it looked like | What is known |
 |---|---|---|
-| **Voice take never arrives** | Two of five cloned-voice projects that were generating at the same time stayed on `status: "generating"`, step "Creating the scenes", one voice take short (`4 of 5`, `1 of 2`) with `failed: 0`, through the last look 45+ minutes later. They never became `failed`, so `videosly_retry_video` was refused. | CloneVoice **My Audio** showed every expected take as **Completed**. Where the two systems fell out of step is unknown. The same two compositions finished in about 2 minutes each when submitted again on their own. |
+| **Voice take never arrives** | Two of five cloned-voice projects that were generating at the same time stayed on `status: "generating"`, step "Creating the scenes", one voice take short (`4 of 5`, `1 of 2`) with `failed: 0`, through the last look 25 minutes later. They never became `failed`, so `videosly_retry_video` was refused. | CloneVoice **My Audio** showed every expected take as **Completed**. Where the two systems fell out of step is unknown. The same two compositions finished in about 2 minutes each when submitted again on their own. |
 | **Clip file not found** | A project run on its own had both voice takes ready in under 2 minutes, then went to `status: "failed"`: "The file the video opens on could not be used: Request failed with status code 404". | The clip had been finished in VideoExpress for over 20 minutes. One unchanged `videosly_retry_video` made the project ready. |
 
 Running one project at a time is a precaution drawn from these few runs. They do not prove that a project run alone can never stall.

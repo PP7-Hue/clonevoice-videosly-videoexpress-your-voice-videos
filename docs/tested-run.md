@@ -27,4 +27,4 @@ One full run with real, signed-in accounts: a voice cloned in CloneVoice, two pr
 - Widen the browser to about 1440×900 before opening the VideoExpress dialog.
 - Fill prompt boxes with a form-fill action. Select-all and type merged the new text into the old.
 - Use one fresh tag per run at the start of the video prompt so the clips can be found by search.
-- Run one cloned-voice project at a time. With five generating together, two stayed one voice take short for 45+ minutes although CloneVoice showed every take Completed. Keep polling while a job moves; for a count that stops, follow the [stall guard](../skills/clonevoice-videosly-videoexpress-your-voice-videos/references/stall-recovery.md) before replacing anything.
+- Run one cloned-voice project at a time. With five generating together, two stayed one voice take short for 25 minutes although CloneVoice showed every take Completed. Keep polling while a job moves; for a count that stops, follow the [stall guard](../skills/clonevoice-videosly-videoexpress-your-voice-videos/references/stall-recovery.md) before replacing anything.
