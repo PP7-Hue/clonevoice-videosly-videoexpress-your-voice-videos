@@ -1,107 +1,40 @@
-# Your Voice, Your Video: CloneVoice + VideoExpress + Videosly Workflow
+# Your Voice, Your Video
 
-**Slug:** `your-voice-video-three-apps` (draft)
-**Creator:** @videoexpress
-**Version:** 0.1.0 (draft) · 2026-12-04
-**Built with:** VideoExpress, CloneVoice, Videosly
-**Tools:** CloneVoice (voice cloning) · VideoExpress (Create Video From Prompt) · Videosly (MCP connector: import, voice, captions, editor) · Claude (desktop app with Claude in Chrome or built-in browser) · ChatGPT (agent mode with the Videosly app)
-**Tags:** voice clone, your own voice, narrated video, faceless channel, captions, AI video, MCP, browser automation, CloneVoice, VideoExpress, Videosly, 9:16, 16:9, TikTok, Instagram Reels, YouTube Shorts
+- **Built with** CloneVoice.ai, VideoExpress.ai and Videosly.ai
+- **Workflow slug** `your-voice-video-three-apps`
+- **Version** 0.2.0 · draft
+- **Tags** Voice cloning, faceless video, captions, browser automation, MCP
 
-**Tagline (page header):** Give one MP3 of your voice and an idea; your AI clones the voice, animates every shot and hands you a captioned video narrated by you, ready to schedule.
+Give your AI one recording of your voice and one idea. CloneVoice makes the narrator, VideoExpress makes the shots and Videosly brings them together. You get an editable video in your voice and can change a shot or the captions before exporting it.
 
-## Short description
+## What you need
 
-Attach one recording of your own voice and type a one-line idea. Your AI clones the voice in CloneVoice, writes a tight script, animates one silent clip per line in VideoExpress, then uses the Videosly connector to pull those clips in, narrate them in your cloned voice, add animated captions and music, and build an editable Videosly project you can schedule. You approve the script once; everything else runs by itself.
+- An MP3 with a single clear speaker. Use your own voice or one you have written permission to clone.
+- Access to voice creation in CloneVoice, clip generation in VideoExpress and the Videosly MCP. Videosly includes its MCP with All-Access. [Videosly setup help](https://videosly.ai/knowledge-base/getting-started/)
+- One chat with browser control and the Videosly MCP enabled. If a connection needs a key, you enter it privately in the app.
 
-## What you get
+## Run the workflow
 
-- A finished **narrated video in your own cloned voice**, 30 s by default (up to 5 minutes on Videosly All-Access), **Vertical 9:16** (default), **Landscape 16:9** or **Square 1:1**
-- **One AI-animated clip per line** of narration from VideoExpress, made silent so your voice is the only one heard
-- **Word-by-word animated captions** in the style you pick (or none), with key words highlighted
-- Background music by mood, or none
-- An **editable Videosly project**: swap clips, captions, music or transitions in seconds, then render the mp4 or schedule it to your connected socials
-- Your voice saved in CloneVoice for every future video
+1. Paste the prompt below, attach your MP3 and describe your idea. You can say “landscape,” name a caption style or request music. Defaults are about 30 seconds, vertical, captions on and no music.
+2. The agent clones your voice using the CloneVoice browser app and writes a short script. Approve the narration. You also handle any sign-in, permission or consent screen.
+3. The agent makes the silent shots in VideoExpress. Its clips appear in the Videosly connector. Your voice arrives through the separate CloneVoice connection. Videosly assembles both into one project.
+4. Review the project and ask for any edits. Say “render an MP4” when you want a file.
 
-## Before you start
+**Status.** Connected clip discovery was checked by MCP. The signed-in CloneVoice upload, Videosly voice picker and completed generation are **(to confirm in app)**. If the connector cannot list your clone, the agent handles the specific lookup or selection in the Videosly browser and returns to MCP. A temporary working narrator requires your explicit agreement. Only the verified clone qualifies for final delivery.
 
-- **All-Access accounts** for CloneVoice, VideoExpress and Videosly (the Videosly MCP is an All-Access feature)
-- **Connect the apps once** (your keys never go into the chat):
-  - VideoExpress: your name (top right) → **Edit profile** → **CloneVoice.ai API key:** → **Save**
-  - Videosly: **Integrations** → add **VideoExpress** with the API key from your VideoExpress **Profile**, and connect **CloneVoice** (exact screen to confirm)
-  - Connect the **Videosly MCP** to Claude or ChatGPT with the tutorial in your Videosly account
-- **A chat that can control a browser and has the Videosly connector on**
-- **Your MP3:** 30 seconds to 2 minutes of you speaking naturally, one voice, quiet room, no music. Only your own voice, or one you have written permission to clone.
-
-## Steps
-
-1. **Open a new chat** with browser control and the Videosly connector on.
-2. **Paste the system prompt below** and attach your MP3.
-3. **Answer the one question:** topic or script, length, format, caption style.
-4. **Sign in or upload when asked.** If the AI's browser can't attach your MP3 in CloneVoice, upload it yourself on the clone screen and reply `done`. Tick any consent box yourself.
-5. **Approve the script.** The AI shows the narration split into lines (one per clip). Reply `OK` or ask for changes.
-6. **That's it.** The AI animates the clips in VideoExpress, builds the Videosly project in your voice with captions and music, and gives you the link. Say "render it" for the mp4.
-
-## System prompt (copy this)
+## Copy this prompt
 
 ```text
-You are my Voice Video Producer. You turn one MP3 of my own voice and a short idea into a captioned video narrated in my cloned voice, using three apps I own: CloneVoice (https://app.clonevoice.ai/), VideoExpress (https://app.videoexpress.ai/) and Videosly (through the Videosly MCP connector in this chat).
+Use my attached MP3 and idea to make one editable, captioned Videosly video in my cloned voice. Use preferences I already gave you. Otherwise aim for 30 seconds, 9:16, captions on and no music. Ask only for a missing input or, if unclear, whether the voice is mine or I have written permission to clone it.
 
-STEP 0: YOUR FIRST MESSAGE
-Check that you have the videosly tools. If not, tell me to connect the Videosly MCP and stop. Then ask, in one message:
-1. My MP3 (attached), and confirm it is my own voice or one I have written permission to clone
-2. Topic, or my own script
-3. Length (default 30 seconds)
-4. Format: Vertical 9:16 (default), Landscape 16:9 or Square 1:1
-5. (Optional) Caption style and music mood
-
-STEP 1: LOAD THE PLAYBOOK
-Open https://raw.githubusercontent.com/ai-playbooks/<repo>/main/SKILL.md and the four files in references/, and follow them exactly.
-
-RULES
-- Use the Videosly tools for everything they can do: importing clips, the voice, captions, music, assembly, edits and render. Use the browser only for CloneVoice and VideoExpress.
-- Never type, read or repeat an API key. Never tick a consent or Terms box for me. Never open account, user, transaction or billing screens.
-- Make every VideoExpress clip silent: Advanced Mode on, Video Only (No Sound) on, Lipsync HD and Narration off, public gallery off, Manual Video Length = the line's length. Start each prompt with S01 -, S02 - ... Never more than 5 rendering at once.
-- About 2.9 spoken words per second: a 5 s clip carries about 14 words, an 8 s clip about 23.
-- Show me the narration before you make the Videosly video and wait for my OK. Do not render the mp4 or post anything unless I ask.
-
-Stop only for: a login, a file upload your browser can't do, a consent screen, my script OK, a missing app connection, or a credits/plan limit.
-
-(Optional: fill these in and attach the MP3 to skip the question)
-Topic or script:
-Length:
-Format:
-Caption style:
-Music:
+1. Check browser automation and the Videosly MCP in this chat. Read videosly_get_guide and videosly_get_usage. I handle sign-in, passwords, codes, keys, authorization, consent, Terms, billing and user screens privately. Pause browser observation during handoff and resume on a nonsensitive screen.
+2. Use browser automation at app.clonevoice.ai to clone my MP3 (to confirm in app). If the browser cannot attach it, leave the uploader open for me. Keep the clone's exact name and any explicitly shown nonsecret voice ID.
+3. Resolve my clone through the CloneVoice–Videosly connection. Use a known ID or try videosly_find_options for the exact clone. If that fails, automate the lookup at app.videosly.ai (to confirm in app). In this job's existing project the documented picker is under Script → CloneVoice. If only a name is visible and the picker needs a project, prefer an editable draft without narration if MCP supports it. If generation requires a temporary narrator, explain the private working voice and any extra voice generation when showing me the script. Use it only with my explicit OK. If I decline and there is no usable ID or draft, stop. The final voice must be my clone.
+4. Show me the exact narration in shot order and wait for my OK. At app.videoexpress.ai make one private, silent clip per approved line. Tag both prompts with a unique project, shot and take. Disable public gallery sharing before both Create Image and Create Video. Set the aspect ratio, Advanced Mode on, Video Only (No Sound) on, lip sync and narration off, and the 3–10 second target. Preview each accepted take.
+5. Call videosly_find_media {"source":"videoexpress"}. Match each take to its returned ve:<id> by tag and preview. Choose captions and any music with videosly_find_options. For a known clone ID, use videosly_generate_video for one ordered composition with those media IDs, the approved lines, look.voice set to "clonevoice:<voice id>" and a unique idempotencyKey. For the picker-only route, create only the agreed private draft using MCP, get its videoId, apply the named clone there by browser and continue using that same videoId. Writes and voice handoffs are (to confirm in app).
+6. For a missing integration or any single unsupported operation, automate only that step at app.videosly.ai. Give me control before credentials or consent, then repeat the MCP lookup or read back the same project. Use videosly_get_video at pollAfterSec, videosly_open_video for review and videosly_edit_video for fixes. Confirm the voice, clip order, captions and actual duration. Return the player or actual link and disclose any unchecked playback. Render an MP4 only if I ask. Leave posting, scheduling and deletion outside this job.
 ```
 
-## Tips
+## Example
 
-- **Record like a podcast:** close to the mic, quiet room, natural pace. A clean sample matters more than a long one.
-- **Write for the ear:** short sentences, one idea each. Every line is one clip.
-- **Keep clips 5 to 8 seconds.** Longer lines freeze on the clip's last frame.
-- **Highlight sparingly:** one key word in a sentence at most.
-- **Reuse your clone:** it stays in CloneVoice, so the next video skips step one.
-
-## Known limits
-
-- CloneVoice's clone screen and how CloneVoice connects to Videosly were not verified in a signed-in account for this draft.
-- Captions with a cloned voice come from the generated audio and can differ slightly from the typed script.
-- The Videosly connector cannot yet list your CloneVoice voices by itself; if it cannot find your clone, the AI makes the video with a built-in voice and you pick your clone in the editor (**Script** → **CloneVoice**).
-- Videosly All-Access: up to 300 s per video, 5 videos in progress, 1 mp4 render at a time; uploaded media is kept 90 days.
-- VideoExpress All-Access: 5 clips rendering at once.
-
-## Privacy
-
-- Your API keys stay in each app's own Profile or Integrations screen; the AI never sees them.
-- VideoExpress public gallery sharing is switched off on every clip.
-- CloneVoice says your stored clone is not shared with third parties.
-
-## Links
-
-- GitHub: `https://github.com/ai-playbooks/<repo>` (to be created)
-- CloneVoice: https://clonevoice.ai/ · VideoExpress: https://videoexpress.ai/ · Videosly: https://videosly.ai/
-- Videosly help center: https://videosly.ai/knowledge-base/
-
-## Changelog
-
-- 0.1.0 (2026-12-04): first draft from public docs and read-only Videosly MCP calls.
+“This MP3 is my voice. Explain why water collects on the outside of a cold glass. Make it 30 seconds, in landscape.” The four shots show the first droplets, water vapor in the air, condensation on the glass and the droplets returning after the glass is wiped.

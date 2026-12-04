@@ -1,41 +1,17 @@
 ---
-name: your-voice-video-three-apps
-description: Turn one MP3 of the user's own voice and a one-line idea into a finished, captioned short video narrated in their cloned voice, using three connected apps - CloneVoice (browser automation, clones the voice), VideoExpress (browser automation, animates silent clips) and Videosly (MCP connector, imports the clips, narrates them with the cloned voice, adds captions and music, and assembles an editable project). Use when the user wants a video "in my own voice", a cloned-voice narrated video, a faceless channel video with their voice, or asks to combine CloneVoice, VideoExpress and Videosly.
+name: clonevoice-videosly-videoexpress-your-voice-videos
+description: Turn an MP3 of the user's voice and a video idea into a captioned Videosly project. Use for a video in my own voice or a faceless explainer that combines CloneVoice voice cloning, silent VideoExpress footage and Videosly editing.
 ---
 
-# Your Voice, Your Video (CloneVoice + VideoExpress + Videosly)
+# Make a video in the user's own voice
 
-Status: draft v0.1. Anything marked **(to confirm in app)** in the references has not been seen in a signed-in account: find the control by its visible text, and if it is not there, stop and tell the user what you see.
+Take the MP3 and the idea. Default to about 30 seconds, vertical 9:16, captions on and no music unless directed otherwise. Return one editable Videosly project. Render an MP4 when requested.
 
-## Non-negotiables
-1. **Consent first.** Clone only the user's own voice, or a voice they confirm they have written permission to clone. Never clone a celebrity, politician or anyone identifiable without that permission. Never tick a consent or Terms box for the user: they click it.
-2. **Videosly MCP for everything it can do.** Import, voice, captions, music, assembly, edits and render all go through `videosly_*` tools. Use the browser only for CloneVoice and VideoExpress, which have no MCP.
-3. **No keys in chat.** API keys between the apps are pasted by the user in each app's own Profile or Integrations screen. Never read, type, copy or repeat a key.
-4. **One question, one gate.** Ask once for: the MP3 (attached), topic or script, length (default 30 s), format (9:16 default, 16:9 or 1:1), caption style (optional). Then the only approval stop is the narration (the Videosly guide asks for it): show the segmented script and wait for OK.
-5. **Silent clips.** Every VideoExpress clip: **Create Video From Prompt**, the chosen aspect ratio, **Advanced Mode** on, **Video Only (No Sound)** on, **Manual Video Length** set to the segment's length, **Lipsync HD** off, **Narration** off, public gallery off. The narration comes from Videosly in the cloned voice.
-6. **Clip length = narration length.** About 2.9 spoken words a second: a 5 s clip carries about 14 words, an 8 s clip about 23. One segment per clip.
-7. **At most 5 VideoExpress renders at once.** Submit in waves.
-8. **No staff or billing screens.** Never open account lists, user management, transactions, purchases or billing in any of the three apps.
-9. **Render last.** `videosly_render_video` only when the user wants the mp4 or to post. Never call `videosly_post_video` or any delete tool unless the user asks in this chat.
+1. Check that the chat has browser automation and the Videosly MCP. Read `videosly_get_guide` and `videosly_get_usage`. Ask only for a missing input or clarification of voice ownership or written permission. The user handles passwords, sign-in, keys, permissions, consent and Terms, billing, transactions and user-management screens privately.
+2. Use the browser at app.clonevoice.ai to clone the supplied MP3. Preserve the unique clone name and any explicitly displayed nonsecret voice ID. Signed-in clone controls are **(to confirm in app)**. [CloneVoice procedure](references/clonevoice-browser-flow.md)
+3. Resolve the connected clone in Videosly. Prefer MCP and `look.voice: "clonevoice:<voice id>"`. Where lookup or integration setup is unavailable, use browser automation at app.videosly.ai for that one step and return to MCP. The named-voice picker, its scope and same-project draft route are **(to confirm in app)**. If the picker requires a project, prefer a supported unvoiced draft. If temporary narration is necessary, explain the private working voice and potential revoicing usage and get explicit agreement at script approval. Without an agreed path, stop before generating. [Videosly browser fallback](references/videosly-browser-fallback.md)
+4. Show the exact narration in playback order, split into shots of 3–10 seconds. Get the user's OK. Use browser automation at app.videoexpress.ai to make one private, silent clip per segment. Tag both prompts uniquely and preview each accepted take. [VideoExpress procedure](references/videoexpress-browser-flow.md)
+5. Call `videosly_find_media {"source":"videoexpress"}` and match each accepted take to its returned `ve:<id>`. Use `videosly_find_options` for captions and any music. Assemble all segments in one `videosly_generate_video` call with those media IDs and the resolved clone, or continue on the same draft if using the documented fallback. Write outcomes are **(to confirm in app)**. [Videosly MCP procedure](references/videosly-mcp-flow.md)
+6. Poll `videosly_get_video`, open with `videosly_open_video` and check voice, footage, captions and timing. Make changes through `videosly_edit_video` on this project. Use the Videosly browser fallback only for a specific unsupported operation, then verify the same project by MCP. Keep the approved script and accepted clips on a retry. Deliver the actual player or returned link, project ID, clone and any unchecked items. Render only on request. Leave publishing, scheduling and deletion outside this workflow.
 
-## Order of work
-1. Intake (one message). Check plan: `videosly_get_usage` (look for `has_mcp`, `max_duration_sec`).
-2. Clone the voice in CloneVoice: `references/clonevoice-browser-flow.md`.
-3. Write the narration as segments, show it, wait for OK: `references/videosly-mcp-flow.md` §3.
-4. Make one silent clip per segment in VideoExpress: `references/videoexpress-browser-flow.md`.
-5. Import the clips into Videosly: `videosly_find_media { source: "videoexpress" }` (preferred) or `videosly_upload_media` for local files.
-6. Find the cloned voice id and a caption preset, then `videosly_generate_video` with `{ media }` pictures, `look.voice: "clonevoice:<id>"`, `look.captions.preset`.
-7. Poll `videosly_get_video` at its `pollAfterSec`; when ready, `videosly_open_video` and report the look the video got.
-8. Edits on request with `videosly_edit_video`; mp4 with `videosly_render_video`.
-
-## Only stop for
-A login page, a file upload the browser cannot do (the user uploads it and says "done"), a consent or Terms screen, the narration approval, a missing app connection (VideoExpress or CloneVoice not connected in Videosly), or an out-of-credits or plan-limit message.
-
-## Final message
-The Videosly video link or player, the voice and caption preset used, the clip list (VideoExpress id → segment), what was left for the user (for example a voice still to pick in the editor), and the mp4 link if rendered.
-
-## References
-- `references/clonevoice-browser-flow.md`
-- `references/videoexpress-browser-flow.md`
-- `references/videosly-mcp-flow.md`
-- `../../docs/troubleshooting.md`
+**(to confirm in app)** marks a signed-in control, handoff or write outcome that still needs a live walkthrough. Read the current tool schema or visible control before acting. A temporary voice is never a finished deliverable. The agent handles assembly.

@@ -1,54 +1,34 @@
-# Your Voice, Your Video: CloneVoice + VideoExpress + Videosly Workflow v0.1 (draft)
+# Your Voice, Your Video
 
-Give your AI agent **one MP3 of your own voice** and a one-line idea. It clones your voice in [CloneVoice](https://app.clonevoice.ai/), animates every shot in [VideoExpress](https://app.videoexpress.ai/), then hands the finished clips to [Videosly](https://app.videosly.ai/) through the **Videosly MCP connector**, which narrates them **in your cloned voice**, adds animated captions and music, and assembles an editable project you can schedule straight to your socials. Three apps, one prompt, your own voice on every video.
+Give the agent **one MP3 of your voice and one idea**. CloneVoice makes the narrator. VideoExpress makes the silent shots. Videosly brings both into one editable, captioned video. You can ask for a different shot, caption style or music track in the same project, then request an MP4.
 
-**Community page:** *(to be published)* `community.dualup.com/@videoexpress/workflows/<slug>`
+**Version 0.2.0.** Connected clip discovery was checked through Videosly MCP. The first complete run from MP3 to final playback is **(to confirm in app)**.
 
-> **Status: DRAFT.** Steps marked **(to confirm in app)** have not yet been checked in a signed-in account. See CHANGELOG.md.
+## Quick start
 
-## Quick start (3 minutes)
+1. Use a chat that has browser automation and the Videosly MCP. You need access to voice cloning in CloneVoice, clip generation in VideoExpress and MCP in Videosly. Videosly documents MCP as an All-Access feature. [Videosly setup help](https://videosly.ai/knowledge-base/getting-started/)
+2. Paste the [short prompt](PROMPT_COMPACT.md), attach the MP3 and describe the video. For example, “This is my voice. Explain why water gathers on the outside of a cold glass, in landscape.” [ChatGPT setup](CHATGPT_SETUP.md)
+3. Approve the segmented narration. The agent uses your existing app connections or brings you to the step that needs your private sign-in, key or consent. The default is about 30 seconds, vertical, with captions and no music.
+4. Review the editable Videosly project. Ask for an MP4 when you want a file.
 
-1. **Own all three apps** (All-Access): CloneVoice, VideoExpress and Videosly. The Videosly MCP is an All-Access feature.
-2. **Connect them once** (you do this, the agent never handles keys):
-   - VideoExpress → **Profile** → paste your **CloneVoice.ai API key** → **Save**.
-   - Videosly → **Integrations** → add **VideoExpress** (key from your VideoExpress **Profile**) and **CloneVoice** (to confirm in app).
-   - Connect the **Videosly MCP** to Claude or ChatGPT with the tutorial inside your Videosly account.
-3. Open a **chat that can control a browser and has the Videosly connector on**: Claude (desktop app with Claude in Chrome or the built-in browser) or ChatGPT agent mode with the Videosly app connected.
-4. **Paste the prompt** from the community page and **attach your MP3** (a clean 30 s to 2 min recording of your own voice, no music).
-5. Answer the one question: topic or script, length (default 30 s), format (9:16 default), caption style (optional).
-6. Approve the narration when the agent shows it. It then produces everything and gives you the Videosly link.
+## How the apps connect
 
-The agent only comes back to you for: a login, a file upload its browser can't do, a consent or Terms screen, the narration OK, or an out-of-credits screen.
-
-**Only clone your own voice, or a voice whose owner gave you written permission.**
-
-## How it works
-
-| Stage | App | What the agent does |
+| App | Agent's route | What reaches the project |
 |---|---|---|
-| 1. Clone | CloneVoice (browser) | Uploads your MP3 to the voice-cloning screen, names the voice `[Your name] - clone`, accepts nothing on your behalf, waits for the clone and tests it with one sentence |
-| 2. Link | CloneVoice → Videosly | Your connected CloneVoice account makes the clone selectable in Videosly as `clonevoice:<voice id>` |
-| 3. Script | Chat | Writes the narration (about 2.9 words a second) split into one segment per shot, and shows it to you for an OK |
-| 4. Animate | VideoExpress (browser) | One silent 5 to 8 s clip per segment with **Create Video From Prompt**, **Video Only (No Sound)** on, public gallery off, at most 5 rendering at once |
-| 5. Import | Videosly MCP | Finds the new clips in your connected VideoExpress account (`videosly_find_media`, source `videoexpress`), or uploads local mp4s (`videosly_upload_media`) |
-| 6. Assemble | Videosly MCP | `videosly_generate_video` with your clips as the pictures, your cloned voice, a caption preset and music; nothing is drawn, so no picture credits are used |
-| 7. Polish | Videosly MCP | `videosly_open_video` to review, `videosly_edit_video` for captions, music, highlights, transitions; `videosly_render_video` only when you want the mp4 |
+| CloneVoice | Browser at app.clonevoice.ai | The MP3 becomes a named clone. Videosly uses the connected voice as `clonevoice:<voice id>`. Signed-in creation and voice selection are **(to confirm in app)**. |
+| VideoExpress | Browser at app.videoexpress.ai | One private, silent clip per segment. Videosly MCP finds the connected clips with `videosly_find_media {"source":"videoexpress"}` and returns their `ve:` IDs. |
+| Videosly | `videosly_*` tools | One ordered composition with the clips, voice and captions. If MCP lacks a specific action, the agent uses app.videosly.ai for that action, then resumes by MCP. Project writes and fallback screens are **(to confirm in app)**. |
+
+If the clone cannot be identified or applied, the agent tells you which step is blocked. Your reference recording only needs to go into CloneVoice. You handle credentials, consent, permissions and billing privately.
 
 ## Files
 
-| File | Use it for |
+| File | Use |
 |---|---|
-| [SKILL.md](skills/clonevoice-videosly-videoexpress-your-voice-videos/SKILL.md) | The Agent Skill: the rules and the order of work |
-| [references/clonevoice-browser-flow.md](skills/clonevoice-videosly-videoexpress-your-voice-videos/references/clonevoice-browser-flow.md) | Cloning the voice in CloneVoice and connecting it (most steps to confirm in app) |
-| [references/videoexpress-browser-flow.md](skills/clonevoice-videosly-videoexpress-your-voice-videos/references/videoexpress-browser-flow.md) | Making the silent clips in VideoExpress, with labels from the live app |
-| [references/videosly-mcp-flow.md](skills/clonevoice-videosly-videoexpress-your-voice-videos/references/videosly-mcp-flow.md) | Every Videosly MCP call, with exact parameters |
-| [references/troubleshooting.md](docs/troubleshooting.md) | Symptom → fix |
-
-## Good to know
-
-- **Consent.** A cloned voice is a real person's voice. Clone only your own, or one you have written permission for. CloneVoice's own terms say the same.
-- **Captions with a cloned voice** are timed from the generated audio, so punctuation or capitals can differ slightly from your script (Videosly help center).
-- **Your clips, no drawing.** Clips you bring in are copied into the video as they are: Videosly draws nothing for them and uses no picture of your plan.
-- **Lengths.** Videosly All-Access caps a video at 300 s. A clip plays while its narration is spoken; if the narration runs longer the clip holds its last frame unless the agent sets `loop`.
-- **Privacy.** The agent unticks VideoExpress's public gallery sharing on every clip and never opens account or billing screens.
-- VideoExpress All-Access renders up to 5 clips in parallel; Videosly makes one mp4 render at a time.
+| [Playbook](PLAYBOOK.md) | Full recipe from intake through playback and optional export |
+| [System prompt](SYSTEM_PROMPT.md) · [Compact prompt](PROMPT_COMPACT.md) | Instructions for a configured assistant or a single chat |
+| [ChatGPT setup](CHATGPT_SETUP.md) · [Claude instructions](CLAUDE.md) · [Agent instructions](AGENTS.md) | Set up or run the workflow in your client |
+| [Agent skill](skills/clonevoice-videosly-videoexpress-your-voice-videos/SKILL.md) | Installable workflow with app-specific references |
+| [Videosly browser fallback](skills/clonevoice-videosly-videoexpress-your-voice-videos/references/videosly-browser-fallback.md) | Exact handoffs for connection, voice selection and unsupported edits |
+| [Shot prompting](docs/video-prompting.md) · [Worked example](examples/README.md) | Four shots for a 30-second landscape explainer |
+| [Troubleshooting](docs/troubleshooting.md) · [Community page copy](docs/community-entry.md) · [Changelog](CHANGELOG.md) | Recovery steps, shareable instructions and revision history |

@@ -1,103 +1,81 @@
-# Videosly MCP flow
+# Assemble and edit with Videosly MCP
 
-Tool names and parameters were read from the live Videosly MCP connector on 2026-12-04 (read-only calls: `videosly_get_guide`, `videosly_list_skills`, `videosly_get_skill`, `videosly_find_options`, `videosly_find_media`, `videosly_get_usage`). Write tools (`upload_media`, `generate_video`, `edit_video`, `render_video`) are described from their tool definitions and were **not run**. In your client the tools may carry a prefix (for example `mcp__<connector id>__videosly_get_guide`).
+Read-only calls were exercised on December 4, 2026. They returned the guide, account limits, caption and voice options, and connected VideoExpress clips with `ve:` IDs. The write operations below follow the connector definitions. Generate, edit, browser handoffs and MP4 render outcomes are **(to confirm in app)**. Use the current tool schema for required fields and allowed operations. Tool arguments below are examples.
 
-## 0. Scopes and limits
-- `mcp:read` for lookups, `mcp:write` to make or edit a video, `mcp:media` to upload files. The user grants `mcp:media` when connecting; it is off unless they turn it on.
-- `videosly_get_usage` → check `features.has_mcp`, `limits.video.max_duration_sec` (300 on All-Access), `limits.video.api_concurrent` (5), `limits.render.concurrent` (1), `limits.media.expiry_days` (90).
-- Upload limit: 50 MB per file. Pictures JPEG/PNG/WebP/GIF; video MP4/WebM/MOV.
+## Check the connector
 
-## 1. Read once per conversation
-1. `videosly_get_guide {}`: the composition format. Rules that matter here: show the narration to the user before generating; narration runs about 2.9 words a second; a segment's pictures appear on its first word; `{ media }` pictures are not drawn and use no picture of the plan.
-2. Optional: `videosly_list_skills {}` then `videosly_get_skill { name: "product-showcase" }` if the video sells something. A footage-only video needs no skill.
+Call `videosly_get_guide {}` once in the conversation and `videosly_get_usage {}`. Check `features.has_mcp`, `limits.video.max_duration_sec` and the concurrency limits. Confirm the generate and edit tools are present. If they are missing, have the user connect or reauthorize the Videosly MCP privately, then repeat the reads. Abort before using generation credits if the requested format or duration cannot be delivered. No workflow preset is needed for a project with a supplied clip in every segment.
 
-## 2. Get the clips into Videosly
+## Resolve the voice
 
-**A. Clips made in the user's VideoExpress account (preferred, no download or upload):**
-```
-videosly_find_media { source: "videoexpress", limit: 20 }
-```
-Returns `media: [{ id: "ve:45874232", type: "video", label, durationSec, preview }]`, newest first (to confirm). Match each clip to its segment by `label`, which is the start of the clip's prompt, so start both VideoExpress prompts (image and video) with a tag such as `S01 -` (which prompt becomes the label: to confirm). Needs VideoExpress connected in the Videosly app (Integrations); otherwise a VALIDATION_ERROR says so.
-Caution: on 2026-12-04 every `ve:` clip reported `durationSec: 5041.667` for clips that look 5 s long, so read it as milliseconds or ignore it (to confirm).
+1. Carry forward the unique clone name, language and any explicitly identified, nonsecret voice ID from CloneVoice. The generation schema accepts `look.voice` as `"clonevoice:<voice id>"`. Add the prefix once.
+2. Without an ID, use `videosly_find_options` with `{"kind":"voices","query":"<exact clone name>"}` and the language if known. Check that a match is explicitly the connected CloneVoice clone. In the read-only test the voice search returned built-in narrators. An empty search alone does not establish that the integration is disconnected.
+3. If lookup cannot identify the clone, use the [Videosly browser fallback](videosly-browser-fallback.md). Its pre-generation and existing-project branches have different exit conditions. Never guess an ID, accept a suggested near match or let an omitted voice default silently. Use a provisional voice only under the fallback's explicit approval conditions. Establish a viable voice route before making clips where possible.
 
-**B. Local mp4 files (needs a shell for the PUT):**
-```
-videosly_upload_media { filename: "S01.mp4", mimeType: "video/mp4", size: <bytes> }
-  → { step: "send", uploadId, uploadUrl, headers, expiresAt }
-curl -X PUT --data-binary @S01.mp4 -H "Content-Type: video/mp4" "<uploadUrl>"   # exactly the returned headers; URL valid 30 min, one file
-videosly_upload_media { uploadId: "<uploadId>" }
-  → { step: "uploaded", media: { id: "lib:812", type: "video", ... } }
-```
-Repeat per clip. A public https file instead: `videosly_upload_media { url, name }` in one call.
-Already uploaded in the app: `videosly_find_media { source: "library", type: "video", query: "<name words>" }`.
+## Match the connected clips
 
-## 3. Write the narration (then stop for the user's OK)
-- One segment per clip, in playback order. Words per segment ≈ clip seconds × 2.9 (5 s → ~14 words, 8 s → ~23).
-- Same `passage` number for segments that should be one continuous voice take.
-- `highlights`: at most one word or short phrase per sentence, copied exactly.
-- Spoken words only: no headings, emojis, links or hashtags.
+Call `videosly_find_media {"source":"videoexpress","limit":20}`. A returned `ve:<id>` is already usable as scene media. There is no download, upload or second import call in this workflow.
 
-## 4. Pick the voice
-- CloneVoice voices: `look.voice` is `"clonevoice:<CloneVoice voice id>"` (from the `videosly_generate_video` definition).
-- **Open problem:** `videosly_find_options { kind: "voices", query: "clonevoice" }` returned only Videosly's own narrators on 2026-12-04, so the MCP has no documented way to list CloneVoice voice ids. Options, in order:
-  1. Read the voice id from the voice in CloneVoice (to confirm in app where it is shown).
-  2. Pass `clonevoice:<voice name>` and read the VALIDATION_ERROR, which lists the closest ids that exist (to confirm that it lists CloneVoice voices).
-  3. Generate with a built-in voice, then the user picks the clone in the Videosly editor: **Script** section → **CloneVoice** list on the right (Videosly help center).
-- Built-in fallback: `videosly_find_options { kind: "voices", language: "en", query: "warm calm male" }` → e.g. `eng-owen-male`.
+- For each approved segment, match the accepted take using its tag, preview and the VideoExpress ID if available. Use the exact ID **returned by MCP**. A tag such as `GLASS-K4 S03 T1` distinguishes this job and take from another `S03`.
+- Keep a small map of segment, approved narration, target seconds, accepted take and returned `ve:` ID. Put rows in script order regardless of result order. Page or narrow the lookup using the live schema if the relevant clip is outside the first result set.
+- If clips are missing, check that they finished in VideoExpress, refresh the lookup after allowing for sync, then use the [connection fallback](videosly-browser-fallback.md) only if indicated. A permission error, zero results and a disconnected integration require different checks. Never fill missing slots with a similar clip or stock picture.
+- A test returned `durationSec: 5041.667` for apparently short clips. Its unit is **(to confirm in app)**. Use preview playback to check length. Do not convert that value or pass it as trim seconds.
 
-## 5. Pick captions and music
-```
-videosly_find_options { kind: "captions", query: "bold clean" }   # ids such as "basin", "cleanSlate", "knockout", "whirl"; "none" turns them off
-videosly_find_options { kind: "music", query: "upbeat launch" }   # "none" for no music
-videosly_find_options { kind: "saved-presets" }                   # only if the user names a saved preset
-```
+## Prepare the composition
 
-## 6. Assemble the project
-```
-videosly_generate_video {
-  title: "<under 60 characters>",
-  description: "<150-300 characters, first sentence stands alone>",
-  hashtags: ["...", "..."],
-  aspectRatio: "9:16",
-  composition: {
-    language: "en",
-    segments: [
-      { passage: 1, narration: "<~14-23 words>", images: [{ media: "ve:45874232" }] },
-      { passage: 1, narration: "<...>",          images: [{ media: "ve:45874221" }], highlights: ["<word>"] },
-      { passage: 2, narration: "<...>",          images: [{ media: "lib:812", loop: true }] }
+Show the segmented narration and wait for the user's OK before generation. Keep spoken words in `narration`. The guide's estimate of 2.9 words per second is a planning aid. Pauses and the user's voice determine the actual length. Reapprove changed wording.
+
+Use `videosly_find_options {"kind":"captions","query":"clean"}` and use the returned preset ID. For music, use `kind: "music"` and a returned track. Default to no music with the documented `none` choice. Use the user's requested caption and music choices when supplied.
+
+## Create one editable project
+
+**(to confirm in app)** Use `videosly_generate_video` once for the approved composition. Set `aspectRatio` to the requested, supported ratio and fill the title, description and hashtags per the guide. Supply `composition.language` and one `segments` entry per shot in playback order. Each entry has a `passage` number, the approved `narration` and `images: [{"media":"ve:<actual id>"}]`. A shared passage groups related segments for a continuous read. Each segment still has its own clip. `look` holds the resolved clone, captions and music.
+
+This two-shot request illustrates the direct clone-ID route. Replace the sample metadata and every placeholder. Supply one segment per approved shot.
+
+```json
+{
+  "title": "Rain on the window",
+  "description": "See how two small drops on a window meet and run down the pane. A close view of the glass follows their path as they form a single larger drop and begin to move.",
+  "hashtags": ["raindrops", "windows"],
+  "aspectRatio": "9:16",
+  "composition": {
+    "language": "en",
+    "segments": [
+      {"passage": 1, "narration": "<first approved line>", "images": [{"media": "ve:<first matched id>"}]},
+      {"passage": 1, "narration": "<next approved line>", "images": [{"media": "ve:<next matched id>"}]}
     ]
   },
-  look: {
-    voice: "clonevoice:<voice id>",
-    captions: { preset: "<caption id>", position: 80 },
-    music: { track: "<music id>", volume: 0.12 }
+  "look": {
+    "voice": "clonevoice:<resolved voice id>",
+    "captions": {"preset": "<returned preset id>", "position": 80},
+    "music": {"track": "none"}
   },
-  idempotencyKey: "<job slug>-v1"
+  "idempotencyKey": "<unique project run>-v1"
 }
-→ { videoId, status: "generating", look: { <part>: { value, from } } }
 ```
-Notes: `images` holds up to 6 entries per segment; a clip plays from its start for as long as its segment is spoken; `start` and `end` (seconds) pick a part; `loop: true` repeats a short clip, otherwise it holds its last frame; `volume` (0 to 1) lets the clip's own sound through (left out, the clip is silent). No `skill` is needed for an all-footage video. Each call uses one video of the plan.
 
-## 7. Wait, then open
-```
-videosly_get_video { videoId }      # repeat after pollAfterSec until status "ready"; read missingPictures / error
-videosly_open_video { videoId }     # plays it in the chat and lists scene ids
-```
-Tell the user the `look` the video got and where each part came from (`request`, `skill preset`, `default`). Whether `open_video` also returns an app.videosly.ai editor link is not documented (to confirm).
+To merge the shots into one video, send one ordered composition. Use media `start`/`end` in measured seconds if trimming is needed. A short shot can hold on its last frame or use `loop: true` if the action loops naturally. For a visibly short non-looping shot, choose a better take or extend its source in VideoExpress and match the new connected ID. Keep clip audio muted.
 
-## 8. Edits (on request only)
-```
-videosly_edit_video { videoId, operations: [
-  { op: "set_captions", preset: "<id>", position: 75 },          # free
-  { op: "set_highlights", sceneId, words: ["..."] },             # free
-  { op: "set_music", track: "<id>", volume: 0.1 },               # free
-  { op: "set_transition", sceneId, type: "push-cut" },           # free
-  { op: "replace_picture", sceneId, picture: 1, media: "ve:..." },# free with media
-  { op: "change_voice", voice: "clonevoice:<id>" }               # 1 voiceover per scene; clonevoice prefix here to confirm
-] }
-```
-`videosly_get_scene { videoId, sceneId }` before rewriting a voiceover. `videosly_undo` steps the last edit back.
+Save the returned `videoId` immediately. With a timeout, check whether the job already exists before resubmission. If an identical generate request needs a retry, reuse its idempotency key. Never reuse it for a different payload. For a picker-only clone, follow the [same-project draft and explicit approval conditions](videosly-browser-fallback.md#if-the-picker-needs-a-project-and-this-is-a-new-video). With an approved provisional voice, the same composition call creates the private working project. After it is ready, use the picker and return to this ID.
 
-## 9. The mp4
-`videosly_render_video { videoId }` → poll `videosly_get_video` until `mp4Status: "completed"`, then `downloadUrl`. Counts as a render; one render at a time.
-Never call `videosly_post_video`, `videosly_delete_video` or `videosly_delete_posts` unless the user asks for that in the chat.
+## Review and edit the same project
+
+**(to confirm in app)** Call `videosly_get_video {"videoId":"<returned id>"}`. Wait the returned `pollAfterSec` between checks. Continue on `status: "ready"`. On failure, inspect the reported reason and any `missingPictures` before editing or retrying. For `videosly_open_video`, pass the same `videoId`. Use the returned player and scene IDs. An editor URL is **(to confirm in app)**. Share only a URL the tool or app actually returned.
+
+Compare the applied look and audible narration with the selected clone, the clip order with the segment map, and captions with what is heard. Check the actual runtime and the cut into each shot. Distinguish a voice selection verified in project state from playback you could actually hear. If a critical check is unavailable, say exactly which one is pending.
+
+For changes, use `videosly_edit_video` with the same `videoId` and an `operations` array. Read the current schema. Use `videosly_get_scene` with the actual scene ID before rewriting narration. Examples from the definitions:
+
+| Change | MCP operation and inputs |
+|---|---|
+| Replace a wrong clip | `replace_picture` with the returned `sceneId`, `picture: 1` and the matched `media` ID |
+| Change caption style or emphasis | `set_captions` with the preset and position, or `set_highlights` with exact words and the scene ID. Highlights style words. They do not fix transcription. |
+| Change music or a transition | `set_music` with the track and volume, or `set_transition` with a supported type and scene ID |
+| Apply the intended voice to an existing project | `change_voice` if the current operation accepts the resolved CloneVoice ID **(to confirm in app)**. If it cannot apply the clone, use only the voice-picker fallback. |
+
+Read back every change before retrying an uncertain write. Verify all affected scenes, especially after a voice change regenerates audio or captions. Use the [browser fallback](videosly-browser-fallback.md) for a specific edit only when MCP cannot perform it.
+
+## Deliver or render
+
+Give the user the editable project via the returned player or link, the project ID, the selected clone, duration and any remaining checks. **(to confirm in app)** If an MP4 was requested, call `videosly_render_video` on the verified project, then `videosly_get_video` at the supplied interval. On `mp4Status: "completed"` return the issued `downloadUrl`. If queued, wait. If failed, report the reason. No scheduling, posting, deletion or purchase is part of creating this project.
