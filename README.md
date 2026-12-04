@@ -2,7 +2,7 @@
 
 Give the agent **one MP3 of your voice and one idea**. CloneVoice makes the narrator. VideoExpress makes the silent shots. Videosly brings both into one editable, captioned video. You can ask for a different shot, caption style or music track in the same project, then request an MP4.
 
-**Version 0.3.0, tested end to end on 2026-12-04.** One full run went from a cloned voice in CloneVoice, through two private silent clips made in VideoExpress, to a narrated, captioned Videosly project in that voice. What the run confirmed, and what it did not, is in [docs/tested-run.md](docs/tested-run.md). Steps still marked **(to confirm in app)** were not part of that run.
+**Version 0.3.1, tested end to end on 2026-12-04.** One full run went from a cloned voice in CloneVoice, through two private silent clips made in VideoExpress, to a narrated, captioned Videosly project in that voice. What the run confirmed, and what it did not, is in [docs/tested-run.md](docs/tested-run.md). Steps still marked **(to confirm in app)** were not part of that run.
 
 ## Quick start
 

@@ -2,7 +2,7 @@
 
 - **Built with** CloneVoice.ai, VideoExpress.ai and Videosly.ai
 - **Workflow slug** `your-voice-video-three-apps`
-- **Version** 0.3.0 · tested end to end 2026-12-04
+- **Version** 0.3.1 · tested end to end 2026-12-04
 - **Tags** Voice cloning, faceless video, captions, browser automation, MCP
 
 Give your AI one recording of your voice and one idea. CloneVoice makes the narrator, VideoExpress makes the shots and Videosly brings them together. You get an editable video in your voice and can change a shot or the captions before exporting it.
