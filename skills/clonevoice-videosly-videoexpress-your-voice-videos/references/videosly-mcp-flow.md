@@ -1,6 +1,6 @@
 # Assemble and edit with Videosly MCP
 
-Read-only calls were exercised on December 4, 2026. They returned the guide, account limits, caption and voice options, and connected VideoExpress clips with `ve:` IDs. The write operations below follow the connector definitions. Generate, edit, browser handoffs and MP4 render outcomes are **(to confirm in app)**. Use the current tool schema for required fields and allowed operations. Tool arguments below are examples.
+Read-only calls were exercised on December 4, 2026. They returned the guide, account limits, caption and voice options, and connected VideoExpress clips with `ve:` IDs. A full run on the same day then confirmed `videosly_generate_video` with connected `ve:` clips and a `clonevoice:` voice, polling with `videosly_get_video` and automatic MP4 rendering. Edit operations and the browser handoffs are still **(to confirm in app)**. Use the current tool schema for required fields and allowed operations. Tool arguments below are examples.
 
 ## Check the connector
 
@@ -9,7 +9,7 @@ Call `videosly_get_guide {}` once in the conversation and `videosly_get_usage {}
 ## Resolve the voice
 
 1. Carry forward the unique clone name, language and any explicitly identified, nonsecret voice ID from CloneVoice. The generation schema accepts `look.voice` as `"clonevoice:<voice id>"`. Add the prefix once.
-2. Without an ID, use `videosly_find_options` with `{"kind":"voices","query":"<exact clone name>"}` and the language if known. Check that a match is explicitly the connected CloneVoice clone. In the read-only test the voice search returned built-in narrators. An empty search alone does not establish that the integration is disconnected.
+2. Without an ID, use `videosly_find_options` with `{"kind":"voices","query":"<exact clone name>"}` and the language if known. Check that a match is explicitly the connected CloneVoice clone. In testing the voice search returned only built-in narrators: **a CloneVoice clone is not listed there, yet it works by ID**. So take the numeric `id` from the clone's result block in CloneVoice **My Voices** and pass `look.voice: "clonevoice:<id>"`. Do not use the `uuid` from the same block: the call is accepted and the video then fails with "CloneVoice: The voice id field is required." An empty search does not establish that the integration is disconnected.
 3. If lookup cannot identify the clone, use the [Videosly browser fallback](videosly-browser-fallback.md). Its pre-generation and existing-project branches have different exit conditions. Never guess an ID, accept a suggested near match or let an omitted voice default silently. Use a provisional voice only under the fallback's explicit approval conditions. Establish a viable voice route before making clips where possible.
 
 ## Match the connected clips
@@ -19,7 +19,7 @@ Call `videosly_find_media {"source":"videoexpress","limit":20}`. A returned `ve:
 - For each approved segment, match the accepted take using its tag, preview and the VideoExpress ID if available. Use the exact ID **returned by MCP**. A tag such as `GLASS-K4 S03 T1` distinguishes this job and take from another `S03`.
 - Keep a small map of segment, approved narration, target seconds, accepted take and returned `ve:` ID. Put rows in script order regardless of result order. Page or narrow the lookup using the live schema if the relevant clip is outside the first result set.
 - If clips are missing, check that they finished in VideoExpress, refresh the lookup after allowing for sync, then use the [connection fallback](videosly-browser-fallback.md) only if indicated. A permission error, zero results and a disconnected integration require different checks. Never fill missing slots with a similar clip or stock picture.
-- A test returned `durationSec: 5041.667` for apparently short clips. Its unit is **(to confirm in app)**. Use preview playback to check length. Do not convert that value or pass it as trim seconds.
+- `durationSec` is in **milliseconds** despite its name: a 7-second clip returned `7041.667`. It is `null` while VideoExpress is still rendering the clip and can stay `null` for a short while after the clip is finished. `label` is the start of the clip's Video and Audio Prompt, which is where the tag shows. `start` and `end` in `images[]` are in seconds.
 
 ## Prepare the composition
 
@@ -29,7 +29,7 @@ Use `videosly_find_options {"kind":"captions","query":"clean"}` and use the retu
 
 ## Create one editable project
 
-**(to confirm in app)** Use `videosly_generate_video` once for the approved composition. Set `aspectRatio` to the requested, supported ratio and fill the title, description and hashtags per the guide. Supply `composition.language` and one `segments` entry per shot in playback order. Each entry has a `passage` number, the approved `narration` and `images: [{"media":"ve:<actual id>"}]`. A shared passage groups related segments for a continuous read. Each segment still has its own clip. `look` holds the resolved clone, captions and music.
+Use `videosly_generate_video` once for the approved composition. Set `aspectRatio` to the requested, supported ratio and fill the title, description and hashtags per the guide. Supply `composition.language` and one `segments` entry per shot in playback order. Each entry has a `passage` number, the approved `narration` and `images: [{"media":"ve:<actual id>"}]`. A shared passage groups related segments for a continuous read. Each segment still has its own clip. `look` holds the resolved clone, captions and music. Confirmed in testing: `{"media":"ve:<id>","start":0,"end":7,"volume":0}` per segment with `look: {"voice":"clonevoice:<id>","music":{"track":"none"}}`. The cloned voice sets each scene's length: it read about 2.2 words a second (149 words came to 69 seconds), so a 15-second shot wants about 30 words. When the read is longer than the clip, the scene runs longer than the footage, so check playback for a held last frame.
 
 This two-shot request illustrates the direct clone-ID route. Replace the sample metadata and every placeholder. Supply one segment per approved shot.
 
@@ -61,7 +61,7 @@ Save the returned `videoId` immediately. With a timeout, check whether the job a
 
 ## Review and edit the same project
 
-**(to confirm in app)** Call `videosly_get_video {"videoId":"<returned id>"}`. Wait the returned `pollAfterSec` between checks. Continue on `status: "ready"`. On failure, inspect the reported reason and any `missingPictures` before editing or retrying. For `videosly_open_video`, pass the same `videoId`. Use the returned player and scene IDs. An editor URL is **(to confirm in app)**. Share only a URL the tool or app actually returned.
+Call `videosly_get_video {"videoId":"<returned id>"}`. Wait the returned `pollAfterSec` between checks. Continue on `status: "ready"`. On failure, inspect the reported reason and any `missingPictures` before editing or retrying. For `videosly_open_video`, pass the same `videoId`. Use the returned player and scene IDs. An editor URL is **(to confirm in app)**. Share only a URL the tool or app actually returned.
 
 Compare the applied look and audible narration with the selected clone, the clip order with the segment map, and captions with what is heard. Check the actual runtime and the cut into each shot. Distinguish a voice selection verified in project state from playback you could actually hear. If a critical check is unavailable, say exactly which one is pending.
 

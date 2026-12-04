@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 (2026-12-04, tested end to end)
+
+- Ran the whole workflow once with real accounts: cloned voice in CloneVoice, two private silent clips in VideoExpress, one narrated and captioned Videosly project in the cloned voice.
+- Voice ID: Videosly needs the numeric `id` from the clone's result block in CloneVoice My Voices. The `uuid` is accepted and then fails. The clone is not listed by `videosly_find_options` and still works by ID.
+- CloneVoice: recorded the real form (name, language, gender, upload types, 10-minute upload limit, terms box) and the reuse-an-existing-clone check. File attach and the terms box are user steps.
+- VideoExpress: recorded real defaults (public gallery ON, image prompt enhancer ON), the wide-viewport and form-fill notes, and that the Videosly label comes from the video prompt.
+- Videosly: `durationSec` is milliseconds and `null` while a clip renders; added the confirmed call shape and the cloned voice's reading pace.
+- Added docs/tested-run.md.
+
 ## 0.2.0 (2026-12-04, documentation draft)
 
 - Corrected the two connections into Videosly. The cloned voice comes from CloneVoice and the silent shots come from VideoExpress.

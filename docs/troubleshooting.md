@@ -1,6 +1,6 @@
 # Troubleshooting the three-app workflow
 
-Start at the failed step. Keep the accepted take tags, resolved IDs and any existing `videoId`. A retry should reuse the work that already succeeded. All signed-in CloneVoice and Videosly browser steps and write outcomes below are **(to confirm in app)**.
+Start at the failed step. Keep the accepted take tags, resolved IDs and any existing `videoId`. A retry should reuse the work that already succeeded. Videosly browser steps and edit outcomes below are **(to confirm in app)**. If a video fails with "CloneVoice: The voice id field is required", the `uuid` was used: pass the numeric `id` from the clone's result block in My Voices.
 
 | What you see | What to do next |
 |---|---|

@@ -6,7 +6,7 @@ This is a worked production plan, with four shots, captions and no music. Runtim
 
 ## Voice and script approval
 
-Clone the user's MP3 by browser at app.clonevoice.ai **(to confirm in app)**. For this example, give the clone the nonpersonal label `Cold glass narrator` if naming is available. Resolve that exact clone in Videosly through its CloneVoice connection. This example follows the branch in which a nonsecret voice ID is available. If only the name is visible, use the [Videosly browser fallback](../skills/clonevoice-videosly-videoexpress-your-voice-videos/references/videosly-browser-fallback.md).
+Clone the user's MP3 by browser at app.clonevoice.ai, or reuse their finished clone, and note its numeric `id`. For this example, give the clone the nonpersonal label `Cold glass narrator` if naming is available. Resolve that exact clone in Videosly through its CloneVoice connection. This example follows the branch in which a nonsecret voice ID is available. If only the name is visible, use the [Videosly browser fallback](../skills/clonevoice-videosly-videoexpress-your-voice-videos/references/videosly-browser-fallback.md).
 
 Show these lines and wait for approval before making the shots.
 
@@ -72,7 +72,7 @@ Call `videosly_find_media {"source":"videoexpress"}` after the four clips finish
 | S03 | GLASS-K4 S03 T1 | Vapor becomes a bead | `ve:<S03 matched id>` |
 | S04 | GLASS-K4 S04 T1 | Droplets return after wiping | `ve:<S04 matched id>` |
 
-**(to confirm in app)** Replace the placeholders, including the caption preset returned by `videosly_find_options`. Send this as one `videosly_generate_video` request. Keep the original key for an identical retry.
+Replace the placeholders, including the caption preset returned by `videosly_find_options`. Send this as one `videosly_generate_video` request. Keep the original key for an identical retry.
 
 ```json
 {
@@ -125,6 +125,6 @@ Call `videosly_find_media {"source":"videoexpress"}` after the four clips finish
 
 ## Review the result
 
-**(to confirm in app)** Retain the returned `videoId`, poll `videosly_get_video` at `pollAfterSec` until ready, and open it with `videosly_open_video`. Listen to the clone through all four shots. Check that “invisible gas” lands on the animated dots, “liquid droplets” lands on the real bead, and the final word finishes over the wiped band. Read the captions for “water vapor.” Record the actual runtime alongside the 30-second target.
+Retain the returned `videoId`, poll `videosly_get_video` at `pollAfterSec` until ready, and open it with `videosly_open_video`. Listen to the clone through all four shots. Check that “invisible gas” lands on the animated dots, “liquid droplets” lands on the real bead, and the final word finishes over the wiped band. Read the captions for “water vapor.” Record the actual runtime alongside the 30-second target.
 
 If a take is wrong, use `videosly_edit_video` to replace that scene's picture with the correct `ve:` ID. Reopen and check the cut. Return the player or actual project link. An MP4 requires a separate render request from the user.

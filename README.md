@@ -2,7 +2,7 @@
 
 Give the agent **one MP3 of your voice and one idea**. CloneVoice makes the narrator. VideoExpress makes the silent shots. Videosly brings both into one editable, captioned video. You can ask for a different shot, caption style or music track in the same project, then request an MP4.
 
-**Version 0.2.0.** Connected clip discovery was checked through Videosly MCP. The first complete run from MP3 to final playback is **(to confirm in app)**.
+**Version 0.3.0, tested end to end on 2026-12-04.** One full run went from a cloned voice in CloneVoice, through two private silent clips made in VideoExpress, to a narrated, captioned Videosly project in that voice. What the run confirmed, and what it did not, is in [docs/tested-run.md](docs/tested-run.md). Steps still marked **(to confirm in app)** were not part of that run.
 
 ## Quick start
 
@@ -15,9 +15,9 @@ Give the agent **one MP3 of your voice and one idea**. CloneVoice makes the narr
 
 | App | Agent's route | What reaches the project |
 |---|---|---|
-| CloneVoice | Browser at app.clonevoice.ai | The MP3 becomes a named clone. Videosly uses the connected voice as `clonevoice:<voice id>`. Signed-in creation and voice selection are **(to confirm in app)**. |
+| CloneVoice | Browser at app.clonevoice.ai | The MP3 becomes a named clone. Videosly uses the connected voice as `clonevoice:<voice id>`. Use the numeric `id` shown on the clone's card in My Voices, not the `uuid`. Attaching the file and the terms box are the user's steps. |
 | VideoExpress | Browser at app.videoexpress.ai | One private, silent clip per segment. Videosly MCP finds the connected clips with `videosly_find_media {"source":"videoexpress"}` and returns their `ve:` IDs. |
-| Videosly | `videosly_*` tools | One ordered composition with the clips, voice and captions. If MCP lacks a specific action, the agent uses app.videosly.ai for that action, then resumes by MCP. Project writes and fallback screens are **(to confirm in app)**. |
+| Videosly | `videosly_*` tools | One ordered composition with the clips, voice and captions. If MCP lacks a specific action, the agent uses app.videosly.ai for that action, then resumes by MCP. Generation with connected clips and the cloned voice was confirmed in a full run. The fallback screens are **(to confirm in app)**. |
 
 If the clone cannot be identified or applied, the agent tells you which step is blocked. Your reference recording only needs to go into CloneVoice. You handle credentials, consent, permissions and billing privately.
 
